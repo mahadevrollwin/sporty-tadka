@@ -81,7 +81,7 @@ export function Work({
     const gridRect = grid.getBoundingClientRect();
     const cardRect = card.getBoundingClientRect();
     const isMobile = window.innerWidth <= 640;
-    const inset = isMobile ? 16 : 0;
+    const inset = isMobile ? 22 : 0;
     const width = Math.max(1, grid.clientWidth - inset * 2);
     const height = gridRect.height || 1;
 
@@ -181,7 +181,7 @@ export function Work({
           ref={gridRef}
           className={`relative mt-[38px] -mx-[22px] flex gap-4 px-[22px] pb-1 [scrollbar-width:none] min-[641px]:mx-0 min-[641px]:grid min-[641px]:grid-cols-2 min-[641px]:px-0 min-[901px]:grid-cols-3 [&::-webkit-scrollbar]:hidden ${
             pinned
-              ? "overflow-hidden"
+              ? "overflow-x-clip overflow-y-visible min-[641px]:overflow-visible"
               : "snap-x snap-mandatory overflow-x-auto min-[641px]:snap-none min-[641px]:overflow-visible"
           }`}
           style={lockedHeight ? { height: lockedHeight } : undefined}
@@ -262,9 +262,21 @@ export function Work({
                     <button
                       type="button"
                       onClick={collapse}
-                      className="absolute top-4 right-4 z-30 cursor-pointer rounded-lg border border-white/20 bg-black/40 px-4 py-2.5 text-[14px] font-bold text-white backdrop-blur-sm transition hover:border-white/40"
+                      aria-label="Close"
+                      className="absolute -top-[18px] -right-[18px] z-30 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-[#12101a]/95 text-white shadow-[0_6px_20px_rgba(0,0,0,.55)] backdrop-blur-sm transition hover:border-white/50 hover:bg-[#1c1828]"
                     >
-                      Close
+                      <svg
+                        viewBox="0 0 16 16"
+                        width="14"
+                        height="14"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" />
+                      </svg>
                     </button>
                   </>
                 )}
