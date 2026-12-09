@@ -80,14 +80,16 @@ export function Work({
 
     const gridRect = grid.getBoundingClientRect();
     const cardRect = card.getBoundingClientRect();
-    const width = gridRect.width || 1;
+    const isMobile = window.innerWidth <= 640;
+    const inset = isMobile ? 16 : 0;
+    const width = Math.max(1, grid.clientWidth - inset * 2);
     const height = gridRect.height || 1;
 
     if (!prefersReducedMotion()) {
       pending.current = {
         type: "open",
         num,
-        dx: cardRect.left - gridRect.left,
+        dx: cardRect.left - (gridRect.left + inset),
         dy: cardRect.top - gridRect.top,
         sx: cardRect.width / width,
         sy: cardRect.height / height,
@@ -97,7 +99,7 @@ export function Work({
     savedScroll.current = grid.scrollLeft;
     pinToken.current += 1;
     setPinned(true);
-    setFrame({ left: grid.scrollLeft, width: grid.clientWidth, height: gridRect.height });
+    setFrame({ left: inset, width, height: gridRect.height });
     setLockedHeight(gridRect.height);
     setOpen(num);
   }, [open]);
@@ -116,8 +118,16 @@ export function Work({
   }, [open]);
 
   useLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (open !== null && grid) {
+      grid.scrollLeft = 0;
+    }
+
     const job = pending.current;
-    if (!job) return;
+    if (!job) {
+      if (open === null && grid) grid.scrollLeft = savedScroll.current;
+      return;
+    }
     pending.current = null;
     const el = cards.current.get(job.num);
     if (!el) return;
@@ -127,7 +137,6 @@ export function Work({
       return;
     }
 
-    const grid = gridRef.current;
     if (grid) grid.scrollLeft = savedScroll.current;
     const to = el.getBoundingClientRect();
     const sx = job.from.width / (to.width || 1);
